@@ -97,3 +97,19 @@ export const authMiddleware = async (
     return respondUnauthorized(res, "No autorizado", "AUTH_UNAUTHORIZED");
   }
 };
+
+/**
+ * Autenticación opcional: sin header Authorization sigue como visitante (sin req.user).
+ * Si viene un token, se valida igual que authMiddleware (un token vencido o inválido da 401).
+ */
+export const optionalAuthMiddleware = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return next();
+  }
+  return authMiddleware(req, res, next);
+};

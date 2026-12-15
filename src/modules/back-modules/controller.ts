@@ -1,6 +1,7 @@
 import { firestore } from "../../config/firebase";
 import { Request, Response } from "express";
 import { ValidatedModule, ValidatedUpdateModule } from "../../types/modules";
+import { presentModule, resolveViewer, setModuleCacheHeaders } from "./access";
 
 export const getBackModules = async (req: Request, res: Response) => {
     try {
@@ -19,7 +20,8 @@ export const getBackModules = async (req: Request, res: Response) => {
             }
         }
         
-        const snapshot = await query.get();
+        const [snapshot, viewer] = await Promise.all([query.get(), resolveViewer(req)]);
+        setModuleCacheHeaders(res, viewer);
         
         if (snapshot.empty) {
             return res.json({
@@ -33,7 +35,7 @@ export const getBackModules = async (req: Request, res: Response) => {
             });
         }
         
-        const modules = snapshot.docs.map((doc) => ({ 
+        const modules = snapshot.docs.map((doc) => presentModule(viewer, { 
             id: doc.id, 
             ...doc.data() 
         }));
@@ -59,13 +61,17 @@ export const getBackModules = async (req: Request, res: Response) => {
 export const getBackModuleById = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const backModule = await firestore.collection('modulos').doc(id).get();
+        const [backModule, viewer] = await Promise.all([
+            firestore.collection('modulos').doc(id).get(),
+            resolveViewer(req),
+        ]);
+        setModuleCacheHeaders(res, viewer);
         
         if (!backModule.exists) {
             return res.status(404).json({ error: 'Módulo no encontrado' });
         }
         
-        res.json({ id: backModule.id, ...backModule.data() });
+        res.json(presentModule(viewer, { id: backModule.id, ...backModule.data() }));
     } catch (error) {
         console.error('getBackModuleById error:', error);
         res.status(500).json({ error: 'Error al obtener módulo' });
