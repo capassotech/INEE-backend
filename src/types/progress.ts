@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 // Esquema para marcar contenido como completado
 export const MarcarCompletadoSchema = z.object({
-  userId: z.string().min(1, "El ID del usuario es requerido"),
+  // Ignorado: el usuario sale del token. Se acepta para no romper clientes viejos
+  userId: z.string().optional(),
   cursoId: z.string().min(1, "El ID del curso es requerido"),
   moduloId: z.string().min(1, "El ID del módulo es requerido"),
   contenidoId: z.string().min(1, "El ID del contenido es requerido"),
@@ -10,7 +11,8 @@ export const MarcarCompletadoSchema = z.object({
 
 // Esquema para desmarcar contenido
 export const DesmarcarCompletadoSchema = z.object({
-  userId: z.string().min(1, "El ID del usuario es requerido"),
+  // Ignorado: el usuario sale del token. Se acepta para no romper clientes viejos
+  userId: z.string().optional(),
   cursoId: z.string().min(1, "El ID del curso es requerido"),
   moduloId: z.string().min(1, "El ID del módulo es requerido"),
   contenidoId: z.string().min(1, "El ID del contenido es requerido"),

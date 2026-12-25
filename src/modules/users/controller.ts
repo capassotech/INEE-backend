@@ -249,6 +249,9 @@ export const deleteUser = async (req: any, res: Response) => {
   }
 }
 
+// Campos que un alumno puede cambiar de su propio perfil por PUT /users/:id
+const CAMPOS_EDITABLES_POR_ALUMNO = ['nombre', 'apellido', 'dni', 'ruta_aprendizaje'];
+
 export const updateUser = async (req: any, res: Response) => {
   try {
     const uid = req.params.id;
@@ -267,10 +270,21 @@ export const updateUser = async (req: any, res: Response) => {
     const bodyData = req.body;
     
     // Si el frontend envía los datos dentro de un objeto 'user', extraerlos
-    const datosUsuario = bodyData.user || bodyData;
+    const datosCompletos = bodyData.user || bodyData;
+
+    // Un alumno editándose a sí mismo solo cambia sus datos personales; rol, cursos asignados,
+    // estado, sesión y email quedan para el admin (se ignoran sin error porque el alumno manda el perfil entero)
+    const isAdmin = res.locals.isAdmin === true;
+    const datosUsuario: Record<string, unknown> = isAdmin
+      ? datosCompletos
+      : Object.fromEntries(
+          Object.entries(datosCompletos || {}).filter(([key]) => CAMPOS_EDITABLES_POR_ALUMNO.includes(key))
+        );
     
     // Email puede venir en la raíz (bodyData.email) o dentro de user (datosUsuario.email)
-    const newEmail = (bodyData.email ?? datosUsuario.email)?.trim?.()?.toLowerCase?.();
+    const newEmail = isAdmin
+      ? (bodyData.email ?? datosCompletos.email)?.trim?.()?.toLowerCase?.()
+      : undefined;
 
     // Copiar todos los campos válidos al updateData
     // Excluir campos: id, uid, fechaRegistro; email se maneja aparte (Firestore + Auth)

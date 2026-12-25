@@ -17,9 +17,11 @@ import {
  * Marcar un contenido como completado
  * POST /api/progreso/marcar-completado
  */
-export const marcarCompletado = async (req: Request, res: Response) => {
+export const marcarCompletado = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { userId, cursoId, moduloId, contenidoId }: MarcarCompletadoData = req.body;
+    // El userId del body se ignora: el progreso siempre es del usuario logueado
+    const { cursoId, moduloId, contenidoId }: MarcarCompletadoData = req.body;
+    const userId = req.user.uid;
 
     // Validar que el usuario existe
     const userDoc = await firestore.collection('users').doc(userId).get();
@@ -141,9 +143,11 @@ export const marcarCompletado = async (req: Request, res: Response) => {
  * Desmarcar un contenido como completado
  * POST /api/progreso/desmarcar-completado
  */
-export const desmarcarCompletado = async (req: Request, res: Response) => {
+export const desmarcarCompletado = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { userId, cursoId, moduloId, contenidoId }: DesmarcarCompletadoData = req.body;
+    // El userId del body se ignora: el progreso siempre es del usuario logueado
+    const { cursoId, moduloId, contenidoId }: DesmarcarCompletadoData = req.body;
+    const userId = req.user.uid;
 
     // Validar que el usuario existe
     const userDoc = await firestore.collection('users').doc(userId).get();

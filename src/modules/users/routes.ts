@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import { authMiddleware } from '../../middleware/authMiddleware';
+import { requireAdmin, requireSelfOrAdmin } from '../../middleware/requireAdmin';
 import { 
   getUser, 
   getUsers, 
@@ -66,23 +67,25 @@ router.get('/me', authMiddleware, getUserProfile);
 // router.post('/add-membership', addMembershipToUser);
 
 // IMPORTANTE: Las rutas específicas deben ir ANTES de las rutas con parámetros
-router.post('/', authMiddleware, createUser);
-router.get('/', getUsers);
+// Alta, listado, detalle, baja y asignaciones: solo admin (panel de administración)
+router.post('/', authMiddleware, requireAdmin, createUser);
+router.get('/', authMiddleware, requireAdmin, getUsers);
 
-router.get('/:id', getUser);
+router.get('/:id', authMiddleware, requireAdmin, getUser);
 
-router.delete('/:id', deleteUser);
+router.delete('/:id', authMiddleware, requireAdmin, deleteUser);
 
-router.put('/:id', updateUser);
+// Edición: el admin cualquier usuario; el alumno solo a sí mismo y solo sus datos personales
+router.put('/:id', authMiddleware, requireSelfOrAdmin, updateUser);
 router.put('/:id/profile-photo', authMiddleware, profilePhotoUpload, uploadProfilePhoto);
 
-router.post('/:id/asignar-curso', asignCourseToUser);
-router.post('/:id/desasignar-curso', desasignarCursoFromUser);
+router.post('/:id/asignar-curso', authMiddleware, requireAdmin, asignCourseToUser);
+router.post('/:id/desasignar-curso', authMiddleware, requireAdmin, desasignarCursoFromUser);
 
-router.post('/:id/asignar-evento', asignarEventoToUser);
-router.post('/:id/desasignar-evento', desasignarEventoFromUser);
+router.post('/:id/asignar-evento', authMiddleware, requireAdmin, asignarEventoToUser);
+router.post('/:id/desasignar-evento', authMiddleware, requireAdmin, desasignarEventoFromUser);
 
-router.post('/:id/asignar-ebook', asignarEbookToUser);
-router.post('/:id/desasignar-ebook', desasignarEbookFromUser);
+router.post('/:id/asignar-ebook', authMiddleware, requireAdmin, asignarEbookToUser);
+router.post('/:id/desasignar-ebook', authMiddleware, requireAdmin, desasignarEbookFromUser);
 
 export default router;

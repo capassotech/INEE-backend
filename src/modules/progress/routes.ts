@@ -16,21 +16,24 @@ import {
 const router = Router();
 
 // Marcar contenido como completado
+// El usuario sale del token, no del body
 router.post(
   '/marcar-completado',
+  authMiddleware,
   validateMultiple({
     body: MarcarCompletadoSchema,
   }),
-  marcarCompletado
+  (req: Request, res: Response) => marcarCompletado(req as AuthenticatedRequest, res)
 );
 
 // Desmarcar contenido como completado
 router.post(
   '/desmarcar-completado',
+  authMiddleware,
   validateMultiple({
     body: DesmarcarCompletadoSchema,
   }),
-  desmarcarCompletado
+  (req: Request, res: Response) => desmarcarCompletado(req as AuthenticatedRequest, res)
 );
 
 // Obtener progreso de un curso (requiere autenticación)
