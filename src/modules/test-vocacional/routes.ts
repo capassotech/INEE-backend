@@ -16,38 +16,43 @@ import {
     getPerfilById,
     deletePregunta,
 } from "./controller";
+import { authMiddleware } from "../../middleware/authMiddleware";
+import { requireAdmin } from "../../middleware/requireAdmin";
 
 
 const router = Router();
 
+// Lectura de preguntas, respuestas y perfiles: pública (no tiene datos de usuarios)
+// Creación, edición y borrado: solo admin
 router.get('/preguntas/:id', getPreguntaById);
 
 router.get('/preguntas', getAllPreguntas);
 
-router.post('/preguntas', createPregunta);
+router.post('/preguntas', authMiddleware, requireAdmin, createPregunta);
 
-router.put('/preguntas/:id', updatePregunta);
+router.put('/preguntas/:id', authMiddleware, requireAdmin, updatePregunta);
 
-router.delete('/preguntas/:id', deletePregunta);
+router.delete('/preguntas/:id', authMiddleware, requireAdmin, deletePregunta);
 
 router.get('/respuestas/:id', getRespuestaById);
 
 router.get('/respuestas', getAllRespuestas);
 
-router.put('/respuestas/:id', updateRespuesta);
+router.put('/respuestas/:id', authMiddleware, requireAdmin, updateRespuesta);
 
-router.post('/', testVocacional);
+// Resultado y respuestas parciales: siempre del usuario logueado
+router.post('/', authMiddleware, testVocacional);
 
-router.post('/enviar-respuesta-parcial/:uid', sendPartialResponse);
+router.post('/enviar-respuesta-parcial/:uid', authMiddleware, sendPartialResponse);
 
 router.get('/perfiles', getPerfiles);
 
 router.get('/perfiles/:id', getPerfilById);
 
-router.post('/perfiles', createPerfil);
+router.post('/perfiles', authMiddleware, requireAdmin, createPerfil);
 
-router.put('/perfiles/:id', updatePerfil);
+router.put('/perfiles/:id', authMiddleware, requireAdmin, updatePerfil);
 
-router.delete('/perfiles/:id', deletePerfil);
+router.delete('/perfiles/:id', authMiddleware, requireAdmin, deletePerfil);
 
 export default router;
