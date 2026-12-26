@@ -1,3 +1,4 @@
+import { AuthenticatedRequest } from '../../middleware/authMiddleware';
 import { firestore } from "../../config/firebase";
 import { Request, Response } from "express";
 import { normalizeText } from "../../utils/utils";
@@ -56,8 +57,10 @@ export const getPreguntaById = async (req: Request, res: Response) => {
 }
 
 export const testVocacional = async (req: any, res: Response) => {
-    const { uid, responses }: { uid: string, responses: string[] } = req.body;
-    if (!uid || !responses) {
+    // El uid del body se ignora: el resultado siempre es del usuario logueado
+    const { responses }: { responses: string[] } = req.body;
+    const uid: string | undefined = req.user?.uid;
+    if (!uid || !Array.isArray(responses)) {
         return res.status(400).json({ error: 'Datos inválidos' });
     }
 
@@ -104,6 +107,11 @@ export const testVocacional = async (req: any, res: Response) => {
 export const sendPartialResponse = async (req: Request, res: Response) => {
     const { uid } = req.params;
     const { id_pregunta, letra_respuesta } = req.body;
+
+    // Solo el propio usuario guarda sus respuestas
+    if (!uid || uid !== (req as Partial<AuthenticatedRequest>).user?.uid) {
+        return res.status(403).json({ error: 'No podés guardar respuestas de otro usuario' });
+    }
     
     if (!uid || !id_pregunta || !letra_respuesta) {
         return res.status(400).json({ error: 'Datos inválidos' });
